@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>dallth - The Collection</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Creepster&family=Kanit:wght@400;700&display=swap');
+
+        /* === 1. พื้นฐานและพื้นหลัง (รองรับ bg.png) === */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1a0b2e;
+            /* โค้ดสำหรับดึงภาพพื้นหลัง: ถ้ามี bg.png จะใช้ ถ้าไม่มีจะใช้สีม่วง */
+            background-image: url('bg.png'), radial-gradient(circle at 50% 50%, #2d1b4e 0%, #000000 100%);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color: #fff;
+            font-family: 'Kanit', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden; 
+        }
+
+        /* === 2. โลโก้ (ใหญ่สำหรับมือถือ) === */
+        .logo-container {
+            margin-top: 5vh; 
+            text-align: center;
+            width: 100%;
+            z-index: 10;
+        }
+
+        .logo-img {
+            width: 85%; 
+            max-width: 500px; 
+            height: auto;
+            filter: drop-shadow(0 0 15px rgba(255, 165, 0, 0.6));
+            animation: floatLogo 3s ease-in-out infinite;
+        }
+
+        @keyframes floatLogo {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .collection-title {
+            font-family: 'Creepster', cursive;
+            font-size: 1.5rem;
+            color: #bda0e3;
+            letter-spacing: 3px;
+            text-shadow: 0 0 5px #000;
+            margin-top: 5px;
+        }
+
+        /* === 3. พื้นที่เกม === */
+        .game-area {
+            flex-grow: 1; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            position: relative;
+        }
+
+        /* กล่องสุ่ม */
+        .mystery-box {
+            width: 65vw; 
+            height: 65vw; 
+            max-width: 300px;
+            max-height: 300px;
+            background: linear-gradient(135deg, #ffcc00, #ff8800);
+            border: 8px solid #fff;
+            border-radius: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 100px;
+            color: #fff;
+            font-family: 'Creepster', cursive;
+            cursor: pointer;
+            box-shadow: 0 0 50px rgba(255, 136, 0, 0.5);
+            z-index: 20;
+            transition: transform 0.1s;
+        }
+        .mystery-box:active { transform: scale(0.9); }
+        .mystery-box::after { content: "?"; text-shadow: 4px 4px 0 #000; }
+
+        /* เอฟเฟกต์สั่น */
+        .shake { animation: shake 0.5s infinite; }
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); } 10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); } 30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); } 50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); } 70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); } 90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+
+        /* === 4. การ์ดผลลัพธ์และตัวละคร (ใหญ่สมส่วน) === */
+        .character-card {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0; left: 0;
+            z-index: 30;
+        }
+
+        /* เอฟเฟกต์แสงรัศมีหมุนๆ ด้านหลังตัวละคร */
+        .sunburst {
+            position: absolute;
+            width: 200vw; height: 200vw;
+            background: repeating-conic-gradient(
+                from 0deg, rgba(255, 255, 255, 0.1) 0deg 20deg, transparent 20deg 40deg
+            );
+            animation: spin 10s linear infinite;
+            z-index: -1;
+            pointer-events: none;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* รูปตัวละคร (ใหญ่และสมส่วน) */
+        .character-img {
+            width: auto;
+            height: 55vh; /* สูง 55% ของหน้าจอแนวตั้ง */
+            max-height: 600px;
+            max-width: 95vw;
+            object-fit: contain; /* รักษาอัตราส่วนภาพ */
+            filter: drop-shadow(0 10px 30px rgba(0,0,0,0.8));
+            animation: zoomIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* ข้อมูลตัวละคร */
+        .char-info {
+            position: absolute;
+            bottom: 10%;
+            text-align: center;
+            width: 100%;
+        }
+
+        .character-name {
+            font-size: 3.5rem;
+            font-family: 'Creepster', cursive;
+            color: #ffcc00;
+            text-shadow: 3px 3px 0 #000, 0 0 20px #ff6600;
+            line-height: 1;
+        }
+
+        .rarity {
+            font-size: 1.2rem;
+            color: #fff;
+            background: rgba(0,0,0,0.6);
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 20px;
+            margin-top: 10px;
+            border: 1px solid #ffcc00;
+        }
+
+        /* ปุ่มกด */
+        .btn {
+            position: absolute;
+            bottom: 3%;
+            padding: 15px 50px;
+            font-size: 1.3rem;
+            background: linear-gradient(to right, #ff6600, #ff3300);
+            color: white;
+            border: 3px solid #fff;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Kanit', sans-serif;
+            font-weight: bold;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            z-index: 100;
+        }
+
+        .hidden { display: none !important; }
+
+        /* เอฟเฟกต์เปิดตัว */
+        @keyframes zoomIn {
+            0% { transform: scale(0) rotate(-15deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        /* แสงแฟลชขาวตอนเปิด */
+        .flash-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: white; opacity: 0; pointer-events: none; z-index: 999;
+        }
+        .do-flash { animation: flashAnim 0.3s ease-out; }
+        @keyframes flashAnim { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+    </style>
+</head>
+<body>
+
+    <div id="flashOverlay" class="flash-overlay"></div>
+
+    <div class="logo-container">
+        <img src="logo.png" class="logo-img" onerror="fixImage(this, 'logo')">
+        <div class="collection-title">THE COLLECTION</div>
+    </div>
+
+    <div class="game-area">
+        <div id="box" class="mystery-box" onclick="startGame()"></div>
+        
+        <div id="result" class="character-card">
+            <div class="sunburst"></div>
+            
+            <img id="charImg" class="character-img" src="" onerror="fixImage(this)">
+            
+            <div class="char-info">
+                <div id="charName" class="character-name">NAME</div>
+                <div id="charRarity" class="rarity">Common</div>
+            </div>
+        </div>
+    </div>
+
+    <button id="resetBtn" class="btn hidden" onclick="resetGame()">OPEN AGAIN</button>
+
+    <script>
+     
+    // รายชื่อตัวละคร (เปลี่ยนชื่อเต่าเป็น Boo เรียบร้อย)
+    const characters = [
+        { name: "Stitch", file: "rabbit", rarity: "Common" },
+        { name: "Batty", file: "pig", rarity: "Common" },
+        { name: "Boo", file: "turtle", rarity: "Common" },
+        { name: "Jack", file: "cat", rarity: "Common" },
+        { name: "Vamp", file: "wolf", rarity: "Common" },
+        { name: "Bone", file: "monkey", rarity: "Common" },
+        // ตัว Secret ถูกรวมอยู่ในลิสต์นี้
+        { name: "The Grim Keeper", file: "secret", rarity: "✨ SECRET RARE ✨" }
+    ];
+
+    const box = document.getElementById('box');
+    const resultCard = document.getElementById('result');
+    const charImg = document.getElementById('charImg');
+    const charName = document.getElementById('charName');
+    const charRarity = document.getElementById('charRarity');
+    const resetBtn = document.getElementById('resetBtn');
+    const flashOverlay = document.getElementById('flashOverlay');
+
+    // ฟังก์ชันแก้ชื่อไฟล์ (Support ทั้ง .png, .png.png, .gif)
+    function fixImage(img) {
+        const currentSrc = img.src;
+        // Logic ง่ายๆ: ถ้าโหลดไม่ติด ให้ลองเปลี่ยนนามสกุล
+        if (currentSrc.endsWith(".png")) {
+            img.src = currentSrc + ".png"; // ลอง .png.png
+        } else if (currentSrc.endsWith(".png.png")) {
+            // ถ้า .png.png ยังไม่ได้ ให้ลองใส่ .gif
+            let base = currentSrc.replace(".png.png", "");
+            img.src = base + ".gif";
+        }
+    }
+
+    let isOpening = false;
+
+    function startGame() {
+        if(isOpening) return;
+        isOpening = true;
+
+        // สั่นกล่อง
+        box.classList.add('shake');
+
+        setTimeout(() => {
+            box.classList.remove('shake');
+            box.classList.add('hidden');
+            
+            // --- เปลี่ยนการสุ่ม: สุ่มแบบเท่ากันทุกตัว ---
+            const randomIndex = Math.floor(Math.random() * characters.length);
+            const item = characters[randomIndex];
+            // ----------------------------------------
+
+            // เตรียมรูป (เริ่มจาก .png)
+            charImg.src = item.file + ".png";
+            
+            // ใส่ข้อมูล
+            charName.innerText = item.name;
+            charRarity.innerText = item.rarity;
+
+            if (item.rarity.includes("SECRET")) {
+                charName.style.color = "#ff0000";
+                charName.style.textShadow = "0 0 20px red";
+            } else {
+                charName.style.color = "#ffcc00";
+                charName.style.textShadow = "3px 3px 0 #000";
+            }
+
+            // เอฟเฟกต์แฟลช
+            flashOverlay.classList.add('do-flash');
+            setTimeout(() => flashOverlay.classList.remove('do-flash'), 500);
+
+            // แสดงผล
+            resultCard.style.display = 'flex';
+            resetBtn.classList.remove('hidden');
+
+        }, 800);
+    }
+
+    function resetGame() {
+        isOpening = false;
+        resultCard.style.display = 'none';
+        resetBtn.classList.add('hidden');
+        box.classList.remove('hidden');
+    }
+
+    </script>
+</body>
+</html>
